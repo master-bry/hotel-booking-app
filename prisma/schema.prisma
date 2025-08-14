@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // or "postgresql" if using PostgreSQL
+  url      = "mysql://root:@localhost:3306/hotel_booking_dev"
+  // Format: mysql://USERNAME:PASSWORD@HOST:PORT/DATABASE_NAME
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String?   @db.VarChar(255)
+  email           String    @unique @db.VarChar(255)
+  emailVerifiedAt DateTime?
+  emailVerifToken String?   @db.VarChar(255)
+  password        String    @db.VarChar(255)
+  role            String    @default("user") // 'user' or 'admin'
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  bookings        Booking[]
+}
+
+model Room {
+  id        String   @id @default(cuid())
+  name      String
+  price     Float
+  size      String
+  amenities String[] // Array of strings
+  type      String   // 'Single', 'Double', 'Suite'
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  bookings   Booking[]
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  name        String
+  date        String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Booking {
+  id         String   @id @default(cuid())
+  userId     String
+  roomId     String
+  roomName   String
+  checkIn    String
+  checkOut   String
+  guests     Int
+  totalPrice Float
+  status     String   @default("Pending") // 'Pending', 'Confirmed', 'Cancelled'
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id])
+  room       Room     @relation(fields: [roomId], references: [id])
+}

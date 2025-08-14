@@ -1,103 +1,103 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from 'react';
+import RoomList from '@/components/RoomList';
+import RoomFilter from '@/components/RoomFilter';
+import BookingForm from '@/components/BookingForm';
+import ActivityList from '@/components/ActivityList';
+import BookingHistory from '@/components/BookingHistory';
+
+export interface Room {
+  id: number;
+  name: string;
+  price: number;
+  size: string;
+  amenities: string[];
+  type: 'Single' | 'Double' | 'Suite';
+}
+
+export interface Activity {
+  id: number;
+  name: string;
+  date: string;
+  description: string;
+}
+
+export interface Booking {
+  id: number;
+  roomId: number;
+  roomName: string;
+  checkIn: string;
+  checkOut: string;
+  totalPrice: number;
+  status: 'Confirmed' | 'Pending' | 'Cancelled';
+}
+
+const mockRooms: Room[] = [
+  { id: 1, name: 'Deluxe Single', price: 100, size: '20 sqm', amenities: ['WiFi', 'TV', 'Minibar'], type: 'Single' },
+  { id: 2, name: 'Executive Double', price: 150, size: '30 sqm', amenities: ['WiFi', 'Balcony', 'Jacuzzi'], type: 'Double' },
+  { id: 3, name: 'Luxury Suite', price: 250, size: '50 sqm', amenities: ['WiFi', 'Balcony', 'Minibar', 'Jacuzzi'], type: 'Suite' },
+];
+
+const mockActivities: Activity[] = [
+  { id: 1, name: 'Wine Tasting', date: '2025-08-20', description: 'Exclusive wine tasting event.' },
+  { id: 2, name: 'Spa Day', date: '2025-08-22', description: 'Relax with our premium spa services.' },
+];
+
+const mockBookings: Booking[] = [
+  { id: 1, roomId: 1, roomName: 'Deluxe Single', checkIn: '2025-08-10', checkOut: '2025-08-12', totalPrice: 200, status: 'Confirmed' },
+];
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [filteredRooms, setFilteredRooms] = useState<Room[]>(mockRooms);
+  const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  // Mock AI suggestion based on user preferences
+  const getAISuggestions = (userPreferences: string[]) => {
+    const suggestions = mockActivities.filter(activity =>
+      userPreferences.some(pref => activity.description.toLowerCase().includes(pref.toLowerCase()))
+    );
+    return suggestions.length > 0 ? suggestions : mockActivities; // Fallback to all activities
+  };
+
+  const userPreferences = ['wine', 'relaxation']; // Mock user preferences
+  const aiSuggestions = getAISuggestions(userPreferences);
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6">
+      <h1 className="text-4xl font-bold text-center text-blue-600 mb-8">Hotel Booking App</h1>
+
+      {/* Room Filtering */}
+      <RoomFilter rooms={mockRooms} setFilteredRooms={setFilteredRooms} />
+
+      {/* Room Listings */}
+      <RoomList rooms={filteredRooms} onSelectRoom={setSelectedRoom} />
+
+      {/* Booking Form */}
+      {selectedRoom && (
+        <div className="mt-8">
+          <h2 className="text-2xl font-semibold mb-4">Book {selectedRoom.name}</h2>
+          <BookingForm room={selectedRoom} />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      )}
+
+      {/* Activity Display */}
+      <div className="mt-8">
+        <h2 className="text-2xl font-semibold mb-4">Upcoming Activities</h2>
+        <ActivityList activities={mockActivities} />
+      </div>
+
+      {/* AI Activity Suggestions */}
+      <div className="mt-8">
+        <h2 className="text-2xl font-semibold mb-4">AI Suggested Activities</h2>
+        <ActivityList activities={aiSuggestions} />
+      </div>
+
+      {/* Booking History */}
+      <div className="mt-8">
+        <h2 className="text-2xl font-semibold mb-4">Your Booking History</h2>
+        <BookingHistory bookings={mockBookings} />
+      </div>
     </div>
   );
 }
