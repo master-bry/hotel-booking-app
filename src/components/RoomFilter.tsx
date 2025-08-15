@@ -1,91 +1,84 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
-import { Room } from '@/app/page';
+import { Room } from '@prisma/client';
+import { useState, useEffect } from 'react';
 
 interface RoomFilterProps {
   rooms: Room[];
-  setFilteredRooms: (rooms: Room[]) => void;
+  onFilter?: (filteredRooms: Room[]) => void;
 }
 
-const RoomFilter: React.FC<RoomFilterProps> = ({ rooms, setFilteredRooms }) => {
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 500]);
-  const [amenities, setAmenities] = useState<string[]>([]);
-  const [roomType, setRoomType] = useState<string>('');
+interface FilterOptions {
+  type: string;
+  minPrice: number;
+  maxPrice: number;
+}
 
-  const handleFilter = () => {
+export default function RoomFilter({ rooms, onFilter = () => {} }: RoomFilterProps) {
+  const [filters, setFilters] = useState<FilterOptions>({
+    type: '',
+    minPrice: 0,
+    maxPrice: 1000,
+  });
+
+  useEffect(() => {
     const filtered = rooms.filter(room => {
-      const matchesPrice = room.price >= priceRange[0] && room.price <= priceRange[1];
-      const matchesAmenities = amenities.length === 0 || amenities.every(amenity => room.amenities.includes(amenity));
-      const matchesType = roomType === '' || room.type === roomType;
-      return matchesPrice && matchesAmenities && matchesType;
+      return (
+        (filters.type === '' || room.type === filters.type) &&
+        room.price >= filters.minPrice &&
+        room.price <= filters.maxPrice
+      );
     });
-    setFilteredRooms(filtered);
-  };
+    onFilter(filtered);
+  }, [filters, rooms, onFilter]);
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md mb-8">
-      <h2 className="text-xl font-semibold mb-4">Filter Rooms</h2>
-      <div className="flex flex-col gap-4">
+    <div className="bg-base-200 p-4 rounded-lg">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className="block text-gray-700">Price Range ($):</label>
-          <input
-            type="number"
-            value={priceRange[0]}
-            onChange={e => setPriceRange([Number(e.target.value), priceRange[1]])}
-            className="border rounded p-2"
-            placeholder="Min Price"
-          />
-          <input
-            type="number"
-            value={priceRange[1]}
-            onChange={e => setPriceRange([priceRange[0], Number(e.target.value)])}
-            className="border rounded p-2 ml-2"
-            placeholder="Max Price"
-          />
-        </div>
-        <div>
-          <label className="block text-gray-700">Amenities:</label>
-          {['WiFi', 'TV', 'Minibar', 'Balcony', 'Jacuzzi'].map(amenity => (
-            <label key={amenity} className="inline-flex items-center mr-4">
-              <input
-                type="checkbox"
-                value={amenity}
-                onChange={e => {
-                  if (e.target.checked) {
-                    setAmenities([...amenities, amenity]);
-                  } else {
-                    setAmenities(amenities.filter(a => a !== amenity));
-                  }
-                }}
-                className="mr-2"
-              />
-              {amenity}
-            </label>
-          ))}
-        </div>
-        <div>
-          <label className="block text-gray-700">Room Type:</label>
+          <label className="label">Room Type</label>
           <select
-            value={roomType}
-            onChange={e => setRoomType(e.target.value)}
-            className="border rounded p-2"
+            className="select select-bordered w-full"
+            value={filters.type}
+            onChange={(e) => setFilters({...filters, type: e.target.value})}
           >
-            <option value="">All</option>
+            <option value="">All Types</option>
             <option value="Single">Single</option>
             <option value="Double">Double</option>
             <option value="Suite">Suite</option>
           </select>
         </div>
-        <button
-          onClick={handleFilter}
-          className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-        >
-          Apply Filters
-        </button>
+
+        <div>
+          <label className="label">Min Price (${filters.minPrice})</label>
+          <input
+            type="range"
+            min="0"
+            max="1000"
+            value={filters.minPrice}
+            onChange={(e) => setFilters({
+              ...filters, 
+              minPrice: parseInt(e.target.value)
+            })}
+            className="range range-primary"
+          />
+        </div>
+
+        <div>
+          <label className="label">Max Price (${filters.maxPrice})</label>
+          <input
+            type="range"
+            min="0"
+            max="1000"
+            value={filters.maxPrice}
+            onChange={(e) => setFilters({
+              ...filters, 
+              maxPrice: parseInt(e.target.value)
+            })}
+            className="range range-primary"
+          />
+        </div>
       </div>
     </div>
   );
-};
-
-export default RoomFilter;
+}

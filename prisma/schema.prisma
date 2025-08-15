@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql" // or "postgresql" if using PostgreSQL
+  provider = "mysql"
   url      = "mysql://root:@localhost:3306/hotel_booking_dev"
-  // Format: mysql://USERNAME:PASSWORD@HOST:PORT/DATABASE_NAME
 }
 
 model User {
@@ -26,11 +25,11 @@ model Room {
   name      String
   price     Float
   size      String
-  amenities String[] // Array of strings
+  amenities String   @db.Text // Store as JSON string
   type      String   // 'Single', 'Double', 'Suite'
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  bookings   Booking[]
+  bookings  Booking[]
 }
 
 model Activity {
